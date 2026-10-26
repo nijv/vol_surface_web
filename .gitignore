@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+.DS_Store
+
+# CBOE delayed data is licensed for personal use: never commit snapshots or pages built from them
+volatility_surface/output/
+volatility_surface/data/
+snaps/
+*payloads*.json
+
+# site: built page (embeds data), local secrets, wrangler state
+site/public/index.html
+site/.dev.vars
+site/.wrangler/
+site/node_modules/

@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://menthorq.com/schemas/mqvol/surface_web.schema.json",
+  "title": "MenthorQ volatility surface (web payload)",
+  "description": "Output of mqvol.web.web_payload. Vols are Black-76 implied vols in percent (act/365); strikes in the underlying's price units; null where a value is not defined (e.g. a delta outside the fitted smile). 'quoted' masks are false where the curve is extrapolated beyond the quoted strikes and should be drawn faded or dashed.",
+  "type": "object",
+  "required": ["schema_version", "underlying", "source", "valuation_time", "spot", "model", "method",
+               "arbitrage_free", "publish", "conventions", "metrics", "expiries", "term_structure",
+               "surface", "smiles", "delta_grid"],
+  "additionalProperties": false,
+  "$defs": {
+    "num": {"type": ["number", "null"]},
+    "pos": {"type": ["number", "null"], "exclusiveMinimum": 0},
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "numArray": {"type": "array", "items": {"$ref": "#/$defs/num"}},
+    "boolArray": {"type": "array", "items": {"type": "boolean"}},
+    "grade": {"type": "string", "enum": ["high", "medium", "low", ""]}
+  },
+  "properties": {
+    "schema_version": {"const": 1},
+    "underlying": {"type": "string"},
+    "source": {"type": "string"},
+    "valuation_time": {"type": ["string", "null"], "description": "ISO 8601 with offset"},
+    "spot": {"$ref": "#/$defs/num"},
+    "model": {"type": "string"},
+    "method": {"type": "string"},
+    "arbitrage_free": {"type": "boolean"},
+    "publish": {
+      "type": "object", "required": ["status", "publishable", "reasons", "warnings"], "additionalProperties": false,
+      "description": "status: 'new' (this fit is shown), 'kept_last_good' (an earlier surface is shown; reasons say why this one was blocked), 'none' (nothing to show), null (not checked)",
+      "properties": {
+        "status": {"type": ["string", "null"], "enum": ["new", "kept_last_good", "none", null]},
+        "publishable": {"type": ["boolean", "null"]},
+        "reasons": {"type": "array", "items": {"type": "string"}},
+        "warnings": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "conventions": {"type": "object", "additionalProperties": {"type": "string"}},
+    "metrics": {
+      "type": "object",
+      "required": ["atm_vol", "rr25_30d", "bf25_30d", "term_slope_30_90", "front_expiry", "iv_rank"],
+      "additionalProperties": false,
+      "properties": {
+        "atm_vol": {"type": "object", "required": ["7d", "30d", "60d", "90d", "180d"],
+                    "additionalProperties": {"$ref": "#/$defs/pos"}},
+        "rr25_30d": {"$ref": "#/$defs/num", "description": "25-delta call vol minus 25-delta put vol, vol points"},
+        "bf25_30d": {"$ref": "#/$defs/num", "description": "25-delta wing average minus ATM vol, vol points"},
+        "term_slope_30_90": {"$ref": "#/$defs/num", "description": "90-day minus 30-day ATM vol; > 0 is contango"},
+        "front_expiry": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+        "iv_rank": {
+          "type": ["object", "null"],
+          "description": "IV rank and percentile of the 30-day ATM vol (0-100); null values until enough history",
+          "properties": {
+            "atm_vol_30d_rank": {"$ref": "#/$defs/num"},
+            "atm_vol_30d_percentile": {"$ref": "#/$defs/num"},
+            "history_days": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+    "expiries": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["expiry", "expiry_time", "days", "forward", "atm_vol", "vol_p25", "vol_c25", "vol_p10",
+                     "vol_c10", "rr25", "bf25", "expected_move", "expected_move_pct", "straddle",
+                     "strike_quoted_min", "strike_quoted_max", "grade", "slice_model", "n_quotes",
+                     "pct_within_ba", "rmse_iv_bp"],
+        "additionalProperties": false,
+        "properties": {
+          "expiry": {"$ref": "#/$defs/date"},
+          "expiry_time": {"type": "string"},
+          "days": {"type": "number", "exclusiveMinimum": 0},
+          "forward": {"type": "number", "exclusiveMinimum": 0},
+          "atm_vol": {"type": "number", "exclusiveMinimum": 0},
+          "vol_p25": {"$ref": "#/$defs/pos"}, "vol_c25": {"$ref": "#/$defs/pos"},
+          "vol_p10": {"$ref": "#/$defs/pos"}, "vol_c10": {"$ref": "#/$defs/pos"},
+          "rr25": {"$ref": "#/$defs/num"}, "bf25": {"$ref": "#/$defs/num"},
+          "expected_move": {"$ref": "#/$defs/pos", "description": "one standard deviation to expiry, price units"},
+          "expected_move_pct": {"$ref": "#/$defs/pos"},
+          "straddle": {"$ref": "#/$defs/pos", "description": "model ATM straddle price"},
+          "strike_quoted_min": {"$ref": "#/$defs/pos"}, "strike_quoted_max": {"$ref": "#/$defs/pos"},
+          "grade": {"$ref": "#/$defs/grade"},
+          "slice_model": {"type": "string", "enum": ["svi", "essvi"]},
+          "n_quotes": {"type": "integer", "minimum": 0},
+          "pct_within_ba": {"$ref": "#/$defs/num"},
+          "rmse_iv_bp": {"$ref": "#/$defs/num"}
+        }
+      }
+    },
+    "term_structure": {
+      "type": "object", "required": ["days", "atm_vol", "expiry", "grade"], "additionalProperties": false,
+      "properties": {
+        "days": {"type": "array", "items": {"type": "number"}},
+        "atm_vol": {"type": "array", "items": {"type": "number"}},
+        "expiry": {"type": "array", "items": {"$ref": "#/$defs/date"}},
+        "grade": {"type": "array", "items": {"$ref": "#/$defs/grade"}}
+      }
+    },
+    "surface": {
+      "type": "object", "required": ["max_days", "rows"], "additionalProperties": false,
+      "properties": {
+        "max_days": {"type": "number"},
+        "rows": {
+          "type": "array", "minItems": 1,
+          "description": "one row per maturity, short first; rows with expiry = null are interpolated between fitted expiries; all rows have the same length",
+          "items": {
+            "type": "object", "required": ["days", "expiry", "forward", "strikes", "iv", "quoted"],
+            "additionalProperties": false,
+            "properties": {
+              "days": {"type": "number", "exclusiveMinimum": 0},
+              "expiry": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+              "forward": {"type": "number", "exclusiveMinimum": 0},
+              "strikes": {"$ref": "#/$defs/numArray"},
+              "iv": {"$ref": "#/$defs/numArray"},
+              "quoted": {"$ref": "#/$defs/boolArray"}
+            }
+          }
+        }
+      }
+    },
+    "smiles": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["expiry", "days", "forward", "strikes", "iv", "quoted"],
+        "additionalProperties": false,
+        "properties": {
+          "expiry": {"$ref": "#/$defs/date"},
+          "days": {"type": "number"},
+          "forward": {"type": "number"},
+          "strikes": {"$ref": "#/$defs/numArray"},
+          "iv": {"$ref": "#/$defs/numArray"},
+          "quoted": {"$ref": "#/$defs/boolArray"},
+          "quotes": {
+            "type": "object", "required": ["strikes", "iv_bid", "iv_ask", "iv_mid"], "additionalProperties": false,
+            "properties": {
+              "strikes": {"$ref": "#/$defs/numArray"}, "iv_bid": {"$ref": "#/$defs/numArray"},
+              "iv_ask": {"$ref": "#/$defs/numArray"}, "iv_mid": {"$ref": "#/$defs/numArray"}
+            }
+          }
+        }
+      }
+    },
+    "delta_grid": {
+      "type": "object", "required": ["columns", "rows"], "additionalProperties": false,
+      "properties": {
+        "columns": {"type": "array", "items": {"type": "string", "pattern": "^\\d{2}[PC]$"}},
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["expiry", "days", "iv", "strikes", "quoted"],
+            "additionalProperties": false,
+            "properties": {
+              "expiry": {"$ref": "#/$defs/date"}, "days": {"type": "number"},
+              "iv": {"$ref": "#/$defs/numArray"}, "strikes": {"$ref": "#/$defs/numArray"},
+              "quoted": {"$ref": "#/$defs/boolArray"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

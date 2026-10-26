@@ -1,0 +1,410 @@
+<title>MenthorQ Vol Surface</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: market-terminal screen. Amber status bar, numbered security keys (keyboard 1-9), a dense
+   quote line and key/value strip, then bordered panels with title bars: surface, skew + term
+   structure, expiry monitor. A single black look by choice, as on the terminals traders use. */
+:root {
+  --bg: #000000;
+  --panel: #07080a;
+  --bar: #15171c;
+  --line: #2b2f38;
+  --fg: #f2f2f2;
+  --muted: #8e939e;
+  --accent: #ffa028;
+  --accent-ink: #000000;
+  --good: #19d27a;
+  --warn: #ffd23f;
+  --bad: #ff4d4d;
+  --font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--fg); }
+body { margin: 0; font: 400 13px/1.45 var(--font-data); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+.status {
+  background: var(--accent); color: var(--accent-ink);
+  padding-block: 5px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px;
+  font: 700 12px/1.3 var(--font-data); letter-spacing: .06em; text-transform: uppercase;
+}
+.app {
+  max-width: 1400px; margin: 0 auto;
+  padding-block: 12px 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 12px;
+}
+.keys { display: flex; flex-wrap: wrap; gap: 6px; }
+.key {
+  font: 600 12px/1 var(--font-data); letter-spacing: .04em; color: var(--fg); text-transform: uppercase;
+  background: var(--bar); border: 1px solid var(--line); border-radius: 0; padding: 7px 10px; cursor: pointer;
+}
+.key .n { color: var(--accent); margin-right: 6px; }
+.key:hover { border-color: var(--accent); }
+.key[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.key[aria-selected="true"] .n { color: var(--accent-ink); }
+.key:focus-visible, select:focus-visible, tr:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.quote { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+h1 { margin: 0; font: 700 28px/1.1 var(--font-data); color: var(--accent); letter-spacing: .02em; }
+.quote .what { color: var(--fg); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.quote .px { font: 600 22px/1.1 var(--font-data); }
+.quote .lbl { color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: .08em; margin-right: 6px; }
+.flag { font: 600 11px/1 var(--font-data); letter-spacing: .08em; text-transform: uppercase; }
+.flag.good { color: var(--good); } .flag.warn { color: var(--warn); } .flag.bad { color: var(--bad); } .flag.muted { color: var(--muted); }
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border: 1px solid var(--line); }
+.cell { padding: 8px 12px; display: grid; gap: 1px; align-content: start; min-width: 0; border-right: 1px solid var(--line); margin-right: -1px; }
+.cell .k { color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.cell .v { font: 600 21px/1.25 var(--font-data); }
+.cell .n { color: var(--muted); font-size: 11px; }
+.cell .n.good { color: var(--good); } .cell .n.warn { color: var(--warn); } .cell .n.bad { color: var(--bad); }
+.panel { border: 1px solid var(--line); background: var(--panel); min-width: 0; display: grid; }
+.bar {
+  background: var(--bar); border-bottom: 1px solid var(--line); padding: 5px 10px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 32px;
+}
+h2 { margin: 0; font: 700 12px/1.2 var(--font-data); color: var(--accent); letter-spacing: .1em; text-transform: uppercase; }
+.note { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+#surface { height: clamp(380px, 56vw, 600px); }
+#smile, #term { height: 330px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 12px; }
+label.sel { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+select {
+  font: 500 12px var(--font-data); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 0; padding: 3px 6px; max-width: 100%;
+}
+.tablewrap { overflow: auto; max-height: 480px; }
+table { border-collapse: collapse; width: 100%; font: 400 12px var(--font-data); }
+th, td { padding: 4px 10px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th {
+  position: sticky; top: 0; background: var(--bar); color: var(--accent); z-index: 1;
+  font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--line);
+}
+tbody tr { cursor: pointer; }
+tbody tr:nth-child(even) { background: color-mix(in srgb, var(--fg) 3%, transparent); }
+tbody tr:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+tbody tr[aria-selected="true"] td:first-child { color: var(--accent); font-weight: 600; }
+.neg { color: var(--bad); } .pos { color: var(--good); }
+.grade { font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.grade.high { color: var(--good); } .grade.medium { color: var(--warn); } .grade.low { color: var(--muted); }
+footer { color: var(--muted); font-size: 11px; display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 10px; }
+footer p { margin: 0; max-width: 110ch; }
+.empty { padding: 32px; color: var(--muted); text-align: center; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<!--BODY-->
+<div class="status"><span>MenthorQ · Volatility surface</span><span id="clock"></span></div>
+<div class="app">
+  <div class="keys" id="tabs" role="tablist" aria-label="Underlying"></div>
+  <div class="quote" id="quote">
+    <h1 id="title">–</h1>
+  </div>
+  <div class="strip" id="tiles"></div>
+  <div class="panel">
+    <div class="bar">
+      <h2>Implied volatility surface</h2>
+      <span class="note">Typical quoted strike range · drag to rotate · scroll to zoom</span>
+    </div>
+    <div id="surface"></div>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <div class="bar">
+        <h2>Skew</h2>
+        <label class="sel" for="expiry">Expiry <select id="expiry"></select></label>
+      </div>
+      <div id="smile"></div>
+    </div>
+    <div class="panel">
+      <div class="bar"><h2>Term structure</h2><span class="note">ATM IV · click a point to select</span></div>
+      <div id="term"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="bar"><h2>Expiry monitor</h2><span class="note">Click a row to show its skew</span></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th scope="col">Expiry</th><th scope="col">DTE</th><th scope="col">ATM IV</th>
+          <th scope="col">25Δ Put</th><th scope="col">25Δ Call</th><th scope="col">RR 25Δ</th>
+          <th scope="col">BF 25Δ</th><th scope="col">Exp. move</th><th scope="col">Conf.</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <footer id="foot"></footer>
+</div>
+<script src="__PLOTLY_URL__"></script>
+<script>
+(function () {
+  "use strict";
+  var DATA = /*__MQVOL_DATA__*/null;
+  var css = getComputedStyle(document.documentElement);
+  var C = {};
+  ["bg", "panel", "bar", "line", "fg", "muted", "accent", "good", "warn", "bad"].forEach(function (k) {
+    C[k] = css.getPropertyValue("--" + k).trim();
+  });
+  var MONO = css.getPropertyValue("--font-data").trim();
+  var RAINBOW = [[0, "#8000ff"], [0.125, "#4062fa"], [0.25, "#00b5eb"], [0.375, "#40ecd4"], [0.5, "#80ffb4"],
+                 [0.625, "#c0eb8d"], [0.75, "#ffb360"], [0.875, "#ff5f30"], [1, "#ff0000"]];
+  var MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  var state = { i: 0, expiry: null };
+
+  function el(id) { return document.getElementById(id); }
+  function isNum(x) { return typeof x === "number" && isFinite(x); }
+  function f(x, d, unit) { return isNum(x) ? x.toFixed(d) + (unit || "") : "–"; }
+  function signed(x, d, unit) { return isNum(x) ? (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d) + (unit || "") : "–"; }
+  function money(x) {
+    if (!isNum(x)) return "–";
+    return x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function make(tag, cls, s) { var n = document.createElement(tag); if (cls) n.className = cls; if (s != null) n.textContent = s; return n; }
+  function dmy(iso) {                       // "2026-11-20" -> "20-NOV-26"
+    var p = (iso || "").split("-");
+    return p.length === 3 ? p[2] + "-" + MONTHS[+p[1] - 1] + "-" + p[0].slice(2) : iso || "–";
+  }
+  function etTime(iso) {
+    if (!iso) return "–";
+    var parts = {};
+    new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(iso))
+      .forEach(function (x) { parts[x.type] = x.value; });
+    return dmy(parts.year + "-" + parts.month + "-" + parts.day) + " " + parts.hour + ":" + parts.minute + " ET";
+  }
+  function baseLayout(extra) {
+    var l = {
+      paper_bgcolor: C.panel, plot_bgcolor: C.panel, font: { family: MONO, color: C.fg, size: 11 },
+      margin: { l: 52, r: 14, t: 14, b: 44 }, showlegend: false,
+      hoverlabel: { bgcolor: C.bar, bordercolor: C.accent, font: { family: MONO, color: C.fg, size: 11 } },
+      xaxis: { gridcolor: C.line, zerolinecolor: C.line, linecolor: C.line, tickcolor: C.line, color: C.muted },
+      yaxis: { gridcolor: C.line, zerolinecolor: C.line, linecolor: C.line, tickcolor: C.line, color: C.muted, ticksuffix: "%" }
+    };
+    for (var k in extra) l[k] = Object.assign({}, l[k] || {}, extra[k]);
+    return l;
+  }
+  var CONFIG = { displayModeBar: false, responsive: true };
+
+  function renderTabs() {
+    var tabs = el("tabs"); tabs.textContent = "";
+    DATA.forEach(function (p, i) {
+      var b = make("button", "key");
+      if (i < 9) b.appendChild(make("span", "n", (i + 1) + ")"));
+      b.appendChild(document.createTextNode(p.underlying));
+      b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(i === state.i));
+      b.addEventListener("click", function () { select(i); });
+      tabs.appendChild(b);
+    });
+  }
+
+  function renderHeader(p) {
+    el("clock").textContent = "As of " + etTime(p.valuation_time);
+    var q = el("quote"); q.textContent = "";
+    q.appendChild(make("h1", null, p.underlying));
+    q.appendChild(make("span", "what", "Vol surface"));
+    if (isNum(p.spot)) {
+      var s = make("span"); s.append(make("span", "lbl", "Spot"), make("span", "px", money(p.spot))); q.appendChild(s);
+    }
+    q.appendChild(p.arbitrage_free ? make("span", "flag good", "■ Arbitrage-free") : make("span", "flag bad", "■ Not arbitrage-free"));
+    var st = p.publish && p.publish.status;
+    if (st === "kept_last_good") q.appendChild(make("span", "flag warn", "■ Last good surface"));
+    else if (st === "none") q.appendChild(make("span", "flag bad", "■ Surface withheld"));
+    if (/cboe/i.test(p.source || "")) q.appendChild(make("span", "flag muted", "■ Delayed 15 min"));
+  }
+
+  function cell(k, v, n, tone) {
+    var d = make("div", "cell");
+    d.append(make("div", "k", k), make("div", "v", v), make("div", "n" + (tone ? " " + tone : ""), n || ""));
+    return d;
+  }
+
+  function renderTiles(p) {
+    var m = p.metrics, tiles = el("tiles"); tiles.textContent = "";
+    var r = m.iv_rank || {};
+    var rankNote = isNum(r.atm_vol_30d_rank)
+      ? "IV rank " + r.atm_vol_30d_rank.toFixed(0) + " · pctl " + r.atm_vol_30d_percentile.toFixed(0)
+      : (r.history_days != null ? "IV rank after 20 days (" + r.history_days + " so far)" : "IV rank needs a daily history");
+    tiles.appendChild(cell("30D ATM IV", f(m.atm_vol["30d"], 2, "%"), rankNote));
+    var front = p.expiries.filter(function (e) { return e.expiry === m.front_expiry; })[0];
+    if (front) tiles.appendChild(cell("Exp. move " + dmy(front.expiry), "±" + money(front.expected_move),
+      "±" + f(front.expected_move_pct, 2, "%") + " · 1 s.d."));
+    var rr = m.rr25_30d;
+    tiles.appendChild(cell("30D RR 25Δ", signed(rr, 2),
+      !isNum(rr) ? "" : rr < 0 ? "Puts over calls" : "Calls over puts", isNum(rr) && rr < 0 ? "bad" : "good"));
+    tiles.appendChild(cell("30D BF 25Δ", signed(m.bf25_30d, 2), "Wings over ATM, vol pts"));
+    var ts = m.term_slope_30_90;
+    tiles.appendChild(cell("Term 30D→90D", signed(ts, 2),
+      !isNum(ts) ? "" : ts >= 0 ? "Contango" : "Backwardation", isNum(ts) && ts < 0 ? "warn" : "good"));
+  }
+
+  function renderSurface(p) {
+    var rows = p.surface.rows;
+    var X = [], Y = [], Z = [], lo = Infinity, hi = -Infinity;
+    rows.forEach(function (r) {
+      X.push(r.strikes);
+      Y.push(r.strikes.map(function () { return r.days; }));
+      Z.push(r.iv);
+      r.iv.forEach(function (v, j) { if (r.quoted[j] && isNum(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+    });
+    var hover = "Strike %{x:,.2f}<br>%{y:.0f} days<br>IV %{z:.2f}%<extra></extra>";
+    var surface = { type: "surface", x: X, y: Y, z: Z, colorscale: RAINBOW, cmin: lo, cmax: hi, hovertemplate: hover,
+      lighting: { ambient: 0.85, diffuse: 0.4, specular: 0.05, roughness: 0.9 },
+      contours: { x: { show: true, color: "rgba(0,0,0,0.18)", width: 1 }, z: { show: false } },
+      colorbar: { title: { text: "IV %", font: { color: C.accent, size: 11 } }, tickfont: { color: C.fg, family: MONO, size: 11 },
+                  outlinecolor: C.line, thickness: 12, len: 0.75, x: 1.0 } };
+    var ax = function (title, extra) {
+      return Object.assign({ title: { text: title, font: { color: C.accent, size: 11 } }, color: C.fg, gridcolor: C.line,
+        zerolinecolor: C.line, linecolor: C.line, backgroundcolor: C.panel, showbackground: true,
+        tickfont: { family: MONO, size: 10, color: C.muted } }, extra || {});
+    };
+    var layout = baseLayout({ margin: { l: 0, r: 0, t: 0, b: 0 } });
+    layout.scene = {
+      xaxis: ax("STRIKE"), yaxis: ax("DAYS TO EXPIRY", { autorange: "reversed" }), zaxis: ax("IMPLIED VOL %"),
+      camera: { eye: { x: -1.25, y: -1.2, z: 0.55 }, center: { x: 0, y: 0, z: -0.12 } },
+      aspectmode: "manual", aspectratio: { x: 1.3, y: 1.15, z: 0.7 }
+    };
+    Plotly.react("surface", [surface], layout, CONFIG);
+  }
+
+  function pickDefaultExpiry(p) {
+    var best = p.smiles[0];
+    p.smiles.forEach(function (s) { if (Math.abs(s.days - 30) < Math.abs(best.days - 30)) best = s; });
+    return best.expiry;
+  }
+
+  function renderExpirySelect(p) {
+    var sel = el("expiry"); sel.textContent = "";
+    p.smiles.forEach(function (s) {
+      var o = make("option", null, dmy(s.expiry) + "  " + Math.round(s.days) + "D");
+      o.value = s.expiry; sel.appendChild(o);
+    });
+    sel.value = state.expiry;
+  }
+
+  function renderSmile(p) {
+    var s = p.smiles.filter(function (x) { return x.expiry === state.expiry; })[0];
+    if (!s) return;
+    var inX = [], inY = [], outLo = { x: [], y: [] }, outHi = { x: [], y: [] };
+    var first = s.quoted.indexOf(true), last = s.quoted.lastIndexOf(true);
+    s.strikes.forEach(function (k, j) {
+      if (s.quoted[j]) { inX.push(k); inY.push(s.iv[j]); }
+      if (j <= first) { outLo.x.push(k); outLo.y.push(s.iv[j]); }
+      if (j >= last) { outHi.x.push(k); outHi.y.push(s.iv[j]); }
+    });
+    var traces = [];
+    if (s.quotes) {
+      var q = s.quotes, bx = [], by = [];
+      q.strikes.forEach(function (k, j) { bx.push(k, k, null); by.push(q.iv_bid[j], q.iv_ask[j], null); });
+      traces.push({ x: bx, y: by, mode: "lines", line: { color: C.muted, width: 1 }, opacity: 0.6, hoverinfo: "skip", name: "bid/ask" });
+      traces.push({ x: q.strikes, y: q.iv_mid, mode: "markers", marker: { color: C.fg, size: 3 }, name: "mid",
+                    hovertemplate: "Strike %{x:,.2f}<br>Mid IV %{y:.2f}%<extra>market</extra>" });
+    }
+    var dash = { mode: "lines", line: { color: C.accent, width: 1.5, dash: "dot" }, hoverinfo: "skip" };
+    traces.push(Object.assign({ x: outLo.x, y: outLo.y }, dash), Object.assign({ x: outHi.x, y: outHi.y }, dash));
+    traces.push({ x: inX, y: inY, mode: "lines", line: { color: C.accent, width: 2.25 }, name: "surface",
+                  hovertemplate: "Strike %{x:,.2f}<br>IV %{y:.2f}%<extra>surface</extra>" });
+    var layout = baseLayout({ xaxis: { title: { text: "STRIKE", font: { color: C.accent, size: 11 } }, tickformat: ",~r" } });
+    layout.shapes = [{ type: "line", x0: s.forward, x1: s.forward, yref: "paper", y0: 0, y1: 1,
+                       line: { color: C.muted, width: 1, dash: "dash" } }];
+    layout.annotations = [{ x: s.forward, yref: "paper", y: 1, text: "FWD " + money(s.forward), showarrow: false,
+                            yanchor: "bottom", font: { color: C.muted, size: 10 } }];
+    layout.margin.t = 22;
+    Plotly.react("smile", traces, layout, CONFIG);
+  }
+
+  function renderTerm(p) {
+    var t = p.term_structure;
+    var color = t.grade.map(function (g) { return g === "high" ? C.accent : g === "medium" ? C.warn : C.muted; });
+    var size = t.expiry.map(function (e) { return e === state.expiry ? 11 : 5; });
+    var traces = [{
+      x: t.days, y: t.atm_vol, mode: "lines+markers", line: { color: C.accent, width: 1.25 },
+      marker: { color: color, size: size, symbol: "square", line: { color: C.panel, width: 1 } }, customdata: t.expiry,
+      hovertemplate: "%{customdata}<br>%{x:.0f} days<br>ATM IV %{y:.2f}%<extra></extra>"
+    }];
+    var layout = baseLayout({ xaxis: { title: { text: "DAYS TO EXPIRY (LOG)", font: { color: C.accent, size: 11 } }, type: "log" } });
+    Plotly.react("term", traces, layout, CONFIG);
+    var term = el("term");
+    if (!term._mqBound) {
+      term.on("plotly_click", function (ev) {
+        var e = ev && ev.points && ev.points[0] && ev.points[0].customdata;
+        if (e) setExpiry(e);
+      });
+      term._mqBound = true;
+    }
+  }
+
+  function renderTable(p) {
+    var body = el("rows"); body.textContent = "";
+    p.expiries.forEach(function (e) {
+      var tr = make("tr"); tr.tabIndex = 0; tr.dataset.expiry = e.expiry;
+      tr.setAttribute("aria-selected", String(e.expiry === state.expiry));
+      var cells = [dmy(e.expiry), f(e.days, e.days < 2 ? 2 : 0), f(e.atm_vol, 2), f(e.vol_p25, 2), f(e.vol_c25, 2)];
+      cells.forEach(function (c) { tr.appendChild(make("td", null, c)); });
+      tr.appendChild(make("td", isNum(e.rr25) ? (e.rr25 < 0 ? "neg" : "pos") : null, signed(e.rr25, 2)));
+      tr.appendChild(make("td", null, signed(e.bf25, 2)));
+      tr.appendChild(make("td", null, isNum(e.expected_move) ? "±" + money(e.expected_move) + " (" + f(e.expected_move_pct, 1, "%") + ")" : "–"));
+      var g = make("td"); g.appendChild(make("span", "grade " + (e.grade || "low"), e.grade || "n/a")); tr.appendChild(g);
+      tr.addEventListener("click", function () { setExpiry(e.expiry); });
+      tr.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setExpiry(e.expiry); } });
+      body.appendChild(tr);
+    });
+  }
+
+  function renderFoot(p) {
+    var foot = el("foot"); foot.textContent = "";
+    var c = p.conventions || {};
+    foot.appendChild(make("p", null, "Implied vols: " + (c.vol || "") + ". Deltas: " + (c.delta || "") + ". " +
+      "Expected move: one standard deviation to expiry at the ATM implied vol. Vol figures in the table are in %."));
+    foot.appendChild(make("p", null, "Conf. reflects how many two-sided quotes the expiry has and how tight they are. " +
+      "Surface certified free of static arbitrage (butterfly and calendar) at every strike."));
+    foot.appendChild(make("p", null, "Data: " + (p.source || "unknown") + ". Model: " + p.model + (p.method ? " (" + p.method + ")" : "") +
+      ". Keys 1–9 switch underlying. For information only, not investment advice."));
+  }
+
+  function setExpiry(e) {
+    state.expiry = e;
+    var p = DATA[state.i];
+    el("expiry").value = e;
+    renderSmile(p); renderTerm(p);
+    Array.prototype.forEach.call(el("rows").children, function (tr) {
+      tr.setAttribute("aria-selected", String(tr.dataset.expiry === e));
+    });
+  }
+
+  function select(i) {
+    state.i = i;
+    var p = DATA[i];
+    state.expiry = pickDefaultExpiry(p);
+    renderTabs(); renderHeader(p); renderTiles(p); renderSurface(p);
+    renderExpirySelect(p); renderSmile(p); renderTerm(p); renderTable(p); renderFoot(p);
+    try { history.replaceState(null, "", "#" + p.underlying); } catch (err) { /* sandboxed frame */ }
+  }
+
+  if (!DATA || !DATA.length || typeof Plotly === "undefined") {
+    var app = document.querySelector(".app");
+    app.textContent = "";
+    app.appendChild(make("div", "empty", typeof Plotly === "undefined"
+      ? "The chart library could not load. Check the connection and reload the page."
+      : "No surface to show yet."));
+    return;
+  }
+  el("expiry").addEventListener("change", function (ev) { setExpiry(ev.target.value); });
+  document.addEventListener("keydown", function (ev) {
+    var t = ev.target && ev.target.tagName;
+    if (ev.metaKey || ev.ctrlKey || ev.altKey || t === "SELECT" || t === "INPUT" || t === "TEXTAREA") return;
+    var n = parseInt(ev.key, 10);
+    if (n >= 1 && n <= Math.min(9, DATA.length) && n - 1 !== state.i) select(n - 1);
+  });
+  var want = (location.hash || "").replace("#", "");
+  var start = 0;
+  DATA.forEach(function (p, i) { if (p.underlying === want) start = i; });
+  select(start);
+})();
+</script>

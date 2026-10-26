@@ -1,0 +1,37 @@
+# Defaults for listed equity / ETF / index options. Any field of mqvol.config can be overridden here.
+
+[cleaning]
+min_days = 0.041667          # 1 hour: keeps same-day (0DTE) expiries
+max_years = 3.0
+max_std_moneyness = 4.0
+min_quotes_per_expiry = 3
+use_itm_via_parity = true
+roots = []                  # e.g. ["SPXW"] to keep only PM-settled SPX weeklies
+drop_adjusted_roots = true  # drop OCC adjusted series (AAPL1, SPY7, ...): non-standard deliverables
+same_day_keep_pm = true     # AM and PM expiries on one date (SPX vs SPXW): keep the PM ones
+max_quote_age_seconds = 900.0   # drop older quotes (when the feed gives quote_time)
+early_close_dates = ["2025-07-03", "2025-11-28", "2025-12-24", "2026-11-27", "2026-12-24"]  # NYSE 13:00 closes
+
+[forwards]
+max_pairs = 20
+min_pairs = 3
+
+[american]
+deamericanize = true        # convert American quotes (stocks, ETFs) to European-equivalent quotes
+iterations = 30             # forward <-> conversion fixed point, at most this many passes
+forward_tol = 1e-8
+
+[fit]
+min_iv_spread = 0.004
+loss = "soft_l1"            # "soft_l1" or "linear"
+model = "essvi"             # "essvi" (arbitrage-free surface) or "svi" (per-expiry raw SVI, not arbitrage free)
+ask_bounds = true
+refine = "high"             # refine expiries of at least this grade into raw SVI: none | high | medium | all
+
+[publish]
+max_spot_lag_seconds = 60.0
+max_fallback_share = 0.5
+block_high_grade_fallback = true
+max_stale_share = 0.5
+warn_atm_jump_vol_pts = 5.0
+max_last_good_age_minutes = 30.0
