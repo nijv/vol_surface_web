@@ -1,7 +1,7 @@
-"""Build the MenthorQ vol-surface site (Cloudflare Pages): public/index.html from saved payloads.
+"""Build the vol-surface site (Cloudflare Pages): public/index.html from saved payloads.
 
     PYTHONPATH=../volatility_surface/src python build.py payloads.json
-    npx wrangler pages deploy public --project-name menthorq-vol-surface --branch main
+    npx wrangler pages deploy public --project-name <your-project> --branch main
 
 The page is mqvol.web.render_html (the reference page in the package) restyled for the site: the
 Bergoom typeface (https://github.com/dchest/bergoom, SIL Open Font License 1.1, licence in

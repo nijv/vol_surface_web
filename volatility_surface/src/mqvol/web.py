@@ -1,4 +1,4 @@
-"""Web payload: what the MenthorQ front end draws, as plain JSON, and a reference HTML page.
+"""Web payload: what a front end draws, as plain JSON, and a reference HTML page.
 
 ``web_payload(res)`` turns a fitted surface into display-ready data, so the front end needs no
 model code (schema: ``mqvol/schemas/surface_web.schema.json``):
@@ -7,7 +7,7 @@ model code (schema: ``mqvol/schemas/surface_web.schema.json``):
   expiries plus interpolated rows), each with its strikes, implied vols (%) and a ``quoted`` mask;
 * ``smiles``: per expiry, the fitted smile over its quoted strikes widened on each side, with the
   same mask, and optionally the market bid / ask / mid IVs (``include_quotes``; check the data
-  licence before showing quotes to subscribers);
+  licence before showing quotes to users);
 * ``delta_grid``: implied vol by forward delta (10-delta put ... 10-delta call) per expiry;
 * ``term_structure`` and ``metrics`` (``metrics.surface_metrics``: ATM IV at constant maturities,
   25-delta risk reversal and butterfly, expected moves, IV rank when a history is kept).

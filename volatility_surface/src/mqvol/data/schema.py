@@ -1,6 +1,6 @@
 """Canonical option-chain contract shared by every data provider.
 
-Every provider (free sources today, MenthorQ vendor feeds tomorrow) must produce an
+Every provider (free sources or licensed vendor feeds) must produce an
 :class:`OptionChain`. Everything downstream (cleaning, forwards, calibration) only ever
 sees this schema, so plugging in a new vendor means writing one adapter and nothing else.
 """

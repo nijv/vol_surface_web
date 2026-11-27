@@ -19,7 +19,7 @@ async function same(a, b) {
 function challenge() {
   return new Response("Authentication required", {
     status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="MenthorQ", charset="UTF-8"', "Cache-Control": "no-store" },
+    headers: { "WWW-Authenticate": 'Basic realm="vol-surface", charset="UTF-8"', "Cache-Control": "no-store" },
   });
 }
 

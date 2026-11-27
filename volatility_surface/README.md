@@ -64,16 +64,14 @@ quotes:
 
 | | eSSVI only | **eSSVI + SVI (default)** | raw SVI per expiry |
 |---|---|---|---|
-| SPX (52 expiries): RMSE vs mids, % inside bid-ask | 51.4 bp, 8% | **24.8 bp, 28%** | 14.5 bp, 34% |
-| SPY (32): RMSE, % inside | 52.4 bp, 10% | **45.5 bp, 12%** (held-out 34.1 bp, 19%) | 18.4 bp, 29% |
+| SPX (53 expiries): RMSE vs mids, % inside bid-ask | 51.5 bp, 8% | **44.5 bp, 13%** (held-out 42.8 bp) | 14.5 bp, 34% |
+| SPY (33): RMSE, % inside | 52.9 bp, 9% | **46.2 bp, 12%** (held-out 44.3 bp) | 18.4 bp, 29% |
 | QQQ / AAPL / TSLA: % inside | 40 / 74 / 38 | **47 / 81 / 47** | 57 / 92 / 68 |
 | Surfaces failing the independent verifier (9 tickers) | 0 | **0** | 9 |
 
 Raw SVI fits each expiry alone and is not a surface: it has butterfly or calendar arbitrage on every
-ticker (SPX: 9 butterfly, 22 calendar failures). Thin names (KAI, USLM, SLX, COPX) have no `high`
-expiries and keep the eSSVI surface; de-Americanisation brought KAI from 237 bp to 45 bp. SPY's
-held-out row is better than its full fit because the reduced chain selected the look-ahead variant
-and the full chain the capped one (see "Method switches" below).
+ticker (SPX: 9 butterfly, 23 calendar failures). Thin names (KAI, USLM, SLX, COPX) have no `high`
+expiries and keep the eSSVI surface; de-Americanisation brought KAI from 237 bp to 45 bp.
 
 ### Why eSSVI rather than raw SVI (8 Oct 2026, before refinement and de-Americanisation)
 
@@ -82,7 +80,7 @@ KAI, USLM, SXI, LWAY) plus COPX, SPY and SPX:
 
 | | raw SVI per expiry | eSSVI (this package) |
 |---|---|---|
-| Illiquid names with a surface (PR #142 data step / this data step) | 4/10 / 9/10 | 4/10 / 10/10 |
+| Illiquid names with a surface (earlier data step / this data step) | 4/10 / 9/10 | 4/10 / 10/10 |
 | Illiquid expiries fitted (this data step) | 22 of 28 | 28 of 28 |
 | Illiquid names with butterfly or calendar arbitrage | 7 of the 9 fitted | 0 |
 | SPX: RMSE vs mids / arbitrage | 10.6 bp / 3 butterfly + 24 calendar | 44.4 bp / none |
@@ -100,7 +98,7 @@ pip install -e ".[dev]"
 python examples/demo.py              # synthetic Heston market, offline, known truth
 python examples/demo.py cboe SPX     # free ~15-min delayed CBOE chain (needs internet)
                                      # both write output/<TICKER>_surface.html: open it in a browser
-pytest                               # 96 tests
+pytest                               # 99 tests
 ```
 
 ```python
@@ -162,8 +160,8 @@ render_html([payload_spx, payload_spy], "surfaces.html")                      # 
   the tests validate payloads against it. A large chain (SPX, 52 expiries) is about 300 kB, 90 kB
   gzipped; `include_quotes=True` adds the market bid / ask / mid IVs (check the data licence first).
 - `render_html` writes a self-contained page (Plotly from a pinned CDN build) with the 3D surface,
-  skew, term structure, expiry table and headline numbers: a working reference for the front-end
-  team, not the production UI. Payload strings are escaped so no data can break out of the page's
+  skew, term structure, expiry table and headline numbers: a working reference for a front end,
+  not a production UI. Payload strings are escaped so no data can break out of the page's
   script.
 
 ## Metrics, history and the refresh runner
@@ -179,7 +177,7 @@ render_html([payload_spx, payload_spy], "surfaces.html")                      # 
   tickers in parallel worker processes with a hard time limit per ticker. A failure or timeout
   stays contained to its ticker, which keeps its last good surface while it is recent.
 - CI: `.github/workflows/volatility-surface.yml` runs the tests on Python 3.10 / 3.12 / 3.13 for
-  every PR that touches `volatility_surface/`; locally `make vol-test`.
+  every PR that touches `volatility_surface/`; locally `pytest` from `volatility_surface/`.
 
 ## Data sources
 
@@ -217,8 +215,8 @@ no bid; the surface stays below them.
 
 ## Known limitations
 
-- **Fit on liquid smiles.** The refined surface is still ~2× looser than raw SVI on SPX/SPY mids; part of
-  that is arbitrage in the quotes themselves (raw SVI's fit has 22 calendar crossings on SPX).
+- **Fit on liquid smiles.** The refined surface is still 2.5–3× looser than raw SVI on SPY/SPX mids; part of
+  that is arbitrage in the quotes themselves (raw SVI's fit has 23 calendar crossings on SPX).
 - **Speed.** A large chain takes 10–14 s end to end, almost all of it the SVI refinement
   (de-Americanisation of SPY: 4 s with the compiled numba tree, was 18 s in numpy); thin names
   1–2 s. Tickers are independent and can run in parallel. The tree is compiled once per install
@@ -235,9 +233,9 @@ no bid; the surface stays below them.
   (some expiry 25% worse than pure eSSVI) on all of SPX, SPY, QQQ, AAPL and TSLA, so it was computed
   and never published. Bounding its wings by the next expiries' mids instead of asks fitted SPX
   better on average (33.5 vs 44.5 bp RMSE) but still failed on every ticker. It was removed.
-  Next step, when the paid feed gives several weeks of snapshots: judge refined variants on the
+  Next step, with several weeks of licensed snapshots: judge refined variants on the
   whole surface instead of expiry by expiry, and measure the wing gap over many days before
-  changing what subscribers see.
+  changing what users see.
 - **Variant switches between refreshes.** Admissibility of a variant can flip on a single quote (on SPY
   even between two refreshes of the same snapshot). Pass the last result as `previous`: the variant is
   then sticky (`refine.fit_surface`): it steps down at once when it fails, and up only after the
@@ -254,8 +252,8 @@ no bid; the surface stays below them.
   cannot hide genuinely new quotes.
 - **Free data is stale** on thin names (several CBOE files were from the previous evening). Production
   needs licensed data and a quote-age check.
-- **No quote-age check yet.** Quotes are used as received; the paid-feed adapter should drop quotes older
-  than a threshold (per-quote timestamps are kept in `last_trade_time` when the feed has them).
+- **Quote age.** Quotes older than `cleaning.max_quote_age_seconds` are dropped, but only when the feed
+  gives a per-quote `quote_time`; the free CBOE feed does not, so its quotes are used as received.
 
 ## Layout
 
