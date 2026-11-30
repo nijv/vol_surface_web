@@ -2,6 +2,8 @@
 
 **Arbitrage-free implied-volatility surfaces from raw listed-option chains — calibrated, mathematically certified, and displayed in an interactive web viewer.**
 
+**Live demo:** [vol-surface-web.pages.dev](https://vol-surface-web.pages.dev) *(SPX, SPY, QQQ, AAPL, TSLA, and KAI — no login required)*
+
 ![SPX volatility surface, CBOE snapshot of 21 Oct 2026](volatility_surface/figures/spx_surface_3d.png)
 
 ## Overview
@@ -78,7 +80,7 @@ Open `volatility_surface/output/SYN_surface.html` (or `SPX_surface.html`) direct
 ```bash
 cd site
 PYTHONPATH=../volatility_surface/src python build.py payloads.json   # writes public/index.html
-npx wrangler@3.114.0 pages deploy public --project-name <your-project> --branch main
+npx wrangler@3.114.0 pages deploy public --project-name vol-surface-web --branch main
 ```
 
 To preview locally without deploying, serve `site/public` (for example `python -m http.server -d public 8000`) and open `http://localhost:8000` directly — no username or password is required.
