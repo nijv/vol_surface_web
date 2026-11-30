@@ -4,12 +4,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from mqvol import Config, fit_smiles
-from mqvol.arbitrage import butterfly_min_g, calendar_gap, check_surface
-from mqvol.essvi import SSVISlice
-from mqvol.essvi import calendar_gap as essvi_calendar_gap
-from mqvol.refine import _cost_grad, _g_jac, _pack, _unpack, _w_jac
-from mqvol.svi import SVIRaw
+from volsurf import Config, fit_smiles
+from volsurf.arbitrage import butterfly_min_g, calendar_gap, check_surface
+from volsurf.essvi import SSVISlice
+from volsurf.essvi import calendar_gap as essvi_calendar_gap
+from volsurf.refine import _cost_grad, _g_jac, _pack, _unpack, _w_jac
+from volsurf.svi import SVIRaw
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "benchmarks"))
 from arbitrage_verifier import verify_surface  # noqa: E402
@@ -55,13 +55,13 @@ def test_analytic_jacobians_match_finite_differences():
                    rng.uniform(-0.2, 0.2), rng.uniform(0.02, 0.4))
         th = float(p.w(0.0))
         x = _pack(p, th)
-        from mqvol.refine import _dp_dx
+        from volsurf.refine import _dp_dx
         for f, jac in ((lambda y: _unpack(y, th).g(k), _g_jac), (lambda y: _unpack(y, th).w(k), _w_jac)):
             J = jac(_unpack(x, th), k)[1] * _dp_dx(x, th)
             Jfd = np.array([(f(x + h) - f(x - h)) / 2e-6 for h in np.eye(5) * 1e-6]).T
             assert np.allclose(J, Jfd, rtol=1e-6, atol=1e-6 * max(1.0, np.abs(J).max()))
-    from mqvol.essvi import SliceData
-    from mqvol.refine import _cost
+    from volsurf.essvi import SliceData
+    from volsurf.refine import _cost
     T, kk = 0.2, np.linspace(-0.3, 0.3, 11)
     d = SliceData(T, kk, np.sqrt(p.w(kk) / T) * 1.01, np.full(11, 20.0), np.array([]), np.array([]))
     xa = x + 0.05
@@ -86,8 +86,8 @@ def test_refined_surface_is_arbitrage_free_and_tighter(synthetic):
 
 
 def test_refinement_never_harms_an_expiry(synthetic):
-    from mqvol.refine import HARM_ALLOWANCE, HARM_RATIO, _cost
-    from mqvol.pipeline import _slice_data
+    from volsurf.refine import HARM_ALLOWANCE, HARM_RATIO, _cost
+    from volsurf.pipeline import _slice_data
     _, chain = synthetic
     res = fit_smiles(chain)
     data = [d for _, _, d in _slice_data(res.market)]
@@ -96,11 +96,11 @@ def test_refinement_never_harms_an_expiry(synthetic):
 
 
 def test_same_day_am_expiry_dropped():
-    from mqvol.preprocessing import CleaningReport, basic_filters
+    from volsurf.preprocessing import CleaningReport, basic_filters
     q = pd.DataFrame({"expiry": ["2026-06-19"] * 2 + ["2026-07-17"], "strike": [5000.0] * 3,
                       "option_type": ["C"] * 3, "bid": [10.0] * 3, "ask": [11.0] * 3,
                       "settlement": ["AM", "PM", "AM"], "root": ["SPX", "SPXW", "SPX"]})
-    from mqvol.data import OptionChain
+    from volsurf.data import OptionChain
     ch = OptionChain("SPX", 5000.0, "2026-03-02 10:00", q)
     report = CleaningReport()
     out = basic_filters(ch, Config().cleaning, report)
@@ -108,15 +108,15 @@ def test_same_day_am_expiry_dropped():
 
 
 def _surface_inputs(synthetic):
-    from mqvol.pipeline import _slice_data
-    from mqvol.preprocessing import build_market_data
+    from volsurf.pipeline import _slice_data
+    from volsurf.preprocessing import build_market_data
     md = build_market_data(synthetic[1])
     data = [d for _, _, d in _slice_data(md)]
     return data, [True] * len(data)
 
 
 def test_variant_steps_down_at_once(synthetic, monkeypatch):
-    from mqvol import refine
+    from volsurf import refine
     data, eligible = _surface_inputs(synthetic)
     # the published refined variant now harms an expiry: pure eSSVI at once, streak reset
     monkeypatch.setattr(refine, "_harmless_one", lambda *a: False)
@@ -125,7 +125,7 @@ def test_variant_steps_down_at_once(synthetic, monkeypatch):
 
 
 def test_variant_promoted_only_after_a_streak(synthetic, monkeypatch):
-    from mqvol import refine
+    from volsurf import refine
     data, eligible = _surface_inputs(synthetic)
     monkeypatch.setattr(refine, "_harmless_one", lambda *a: True)
     monkeypatch.setattr(refine, "PROMOTE_MARGIN", 0.0)       # count any gain of the refined variant
@@ -141,7 +141,7 @@ def test_variant_promoted_only_after_a_streak(synthetic, monkeypatch):
 
 def test_a_removed_variant_in_stored_state_is_a_first_fit(synthetic):
     """Records saved before "svi_lookahead" was removed still name it: treated as a first fit."""
-    from mqvol import refine
+    from volsurf import refine
     data, eligible = _surface_inputs(synthetic)
     _, m_first, _ = refine.fit_surface(data, eligible)
     _, m, s = refine.fit_surface(data, eligible, previous_method="svi_lookahead", streak=2)
@@ -162,8 +162,8 @@ def test_early_exit_picks_the_same_variant_as_full_evaluation(synthetic, monkeyp
     """Abandoning a variant at its first harmful expiry must give the decision of _harmless on
     the complete surface. Checked with the default thresholds and with strict ones that make
     refined variants fail."""
-    from mqvol import refine
-    from mqvol.essvi import fit_essvi
+    from volsurf import refine
+    from volsurf.essvi import fit_essvi
     data, eligible = _surface_inputs(synthetic)
     for ratio, allowance in ((refine.HARM_RATIO, refine.HARM_ALLOWANCE), (1.0, 0.0)):
         monkeypatch.setattr(refine, "HARM_RATIO", ratio)

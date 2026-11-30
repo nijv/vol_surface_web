@@ -1,6 +1,6 @@
 import numpy as np
 
-from mqvol.black import black_price, black_vega, implied_total_std, implied_vol
+from volsurf.black import black_price, black_vega, implied_total_std, implied_vol
 
 
 def test_put_call_parity():

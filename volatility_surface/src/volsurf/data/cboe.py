@@ -61,7 +61,7 @@ class CboeProvider(OptionChainProvider):
         last_err = None
         for attempt in range(self.retries):
             try:
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 mqvol"})
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 volsurf"})
                 with urllib.request.urlopen(req, timeout=self.timeout) as r:
                     body = r.read(MAX_RESPONSE_BYTES + 1)
                 if len(body) > MAX_RESPONSE_BYTES:

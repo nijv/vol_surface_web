@@ -2,15 +2,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mqvol import Config, fit_smiles
-from mqvol.black import black_price, implied_vol
-from mqvol.data import OptionChain, SchemaError
-from mqvol.preprocessing import build_market_data
-from mqvol.preprocessing.american import eep, european_equivalent
+from volsurf import Config, fit_smiles
+from volsurf.black import black_price, implied_vol
+from volsurf.data import OptionChain, SchemaError
+from volsurf.preprocessing import build_market_data
+from volsurf.preprocessing.american import eep, european_equivalent
 
 
 def crr(S, K, T, r, q, sig, call, divs=(), n=4000, american=True):
-    """Independent reference: plain CRR tree, escrowed dividends (shares no code with mqvol)."""
+    """Independent reference: plain CRR tree, escrowed dividends (shares no code with volsurf)."""
     dt = T / n
     u = np.exp(sig * np.sqrt(dt))
     d = 1 / u
@@ -132,7 +132,7 @@ def test_deep_itm_quotes_are_converted_exactly_or_rejected():
 
 
 def test_compiled_tree_matches_numpy_reference():
-    from mqvol.preprocessing.american import _eep_tree_numpy, eep_tree
+    from volsurf.preprocessing.american import _eep_tree_numpy, eep_tree
     rng = np.random.default_rng(5)
     K = rng.uniform(60, 160, 300)
     sig = rng.uniform(0.05, 1.2, 300)

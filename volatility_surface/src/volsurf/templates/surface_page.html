@@ -100,7 +100,7 @@ footer p { margin: 0; max-width: 110ch; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 <!--BODY-->
-<div class="status"><span>mqvol · Volatility surface</span><span id="clock"></span></div>
+<div class="status"><span>volsurf · Volatility surface</span><span id="clock"></span></div>
 <div class="app">
   <div class="keys" id="tabs" role="tablist" aria-label="Underlying"></div>
   <div class="quote" id="quote">
@@ -146,7 +146,7 @@ footer p { margin: 0; max-width: 110ch; }
 <script>
 (function () {
   "use strict";
-  var DATA = /*__MQVOL_DATA__*/null;
+  var DATA = /*__VOLSURF_DATA__*/null;
   var css = getComputedStyle(document.documentElement);
   var C = {};
   ["bg", "panel", "bar", "line", "fg", "muted", "accent", "good", "warn", "bad"].forEach(function (k) {
@@ -331,12 +331,12 @@ footer p { margin: 0; max-width: 110ch; }
     var layout = baseLayout({ xaxis: { title: { text: "DAYS TO EXPIRY (LOG)", font: { color: C.accent, size: 11 } }, type: "log" } });
     Plotly.react("term", traces, layout, CONFIG);
     var term = el("term");
-    if (!term._mqBound) {
+    if (!term._clickBound) {
       term.on("plotly_click", function (ev) {
         var e = ev && ev.points && ev.points[0] && ev.points[0].customdata;
         if (e) setExpiry(e);
       });
-      term._mqBound = true;
+      term._clickBound = true;
     }
   }
 

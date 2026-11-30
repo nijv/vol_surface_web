@@ -11,8 +11,7 @@ volatility_surface/data/
 snaps/
 *payloads*.json
 
-# site: built page (embeds data), local secrets, wrangler state
+# site: built page (embeds data), wrangler state
 site/public/index.html
-site/.dev.vars
 site/.wrangler/
 site/node_modules/

@@ -1,4 +1,4 @@
-# Defaults for listed equity / ETF / index options. Any field of mqvol.config can be overridden here.
+# Defaults for listed equity / ETF / index options. Any field of volsurf.config can be overridden here.
 
 [cleaning]
 min_days = 0.041667          # 1 hour: keeps same-day (0DTE) expiries

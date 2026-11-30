@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from mqvol import Config, SSVISlice, check_surface, fit_smiles
-from mqvol.essvi import SliceData, fit_essvi
+from volsurf import Config, SSVISlice, check_surface, fit_smiles
+from volsurf.essvi import SliceData, fit_essvi
 
 
 def _truth_error_bp(prov, res):
@@ -129,7 +129,7 @@ def test_unknown_model_rejected(synthetic):
 
 
 def test_calendar_gap_finds_crossing_between_grid_points():
-    from mqvol.essvi import calendar_gap, crossing_grid
+    from volsurf.essvi import calendar_gap, crossing_grid
     a = SSVISlice(theta=0.0023327, psi=0.04797, rho=-0.4981)
     # b touches a near the money: tiny dip that a coarse grid can miss
     b = SSVISlice(theta=0.0023327 * (1 + 2e-6), psi=0.04797 * 1.02, rho=-0.4981)
@@ -141,7 +141,7 @@ def test_calendar_gap_finds_crossing_between_grid_points():
 
 
 def test_calendar_gap_wings():
-    from mqvol.essvi import calendar_gap
+    from volsurf.essvi import calendar_gap
     a = SSVISlice(0.01, 0.1, -0.5)
     # equal wing slopes: no crossing iff both asymptote intercepts are strictly higher
     assert calendar_gap(a, SSVISlice(0.012, 0.1, -0.5))[0] >= 0
@@ -156,7 +156,7 @@ def test_calendar_gap_wings():
 
 
 def test_repair_raises_theta_until_no_crossing():
-    from mqvol.essvi import _repair_calendar, calendar_gap
+    from volsurf.essvi import _repair_calendar, calendar_gap
     a = SSVISlice(0.01, 0.1, -0.5)
     b = SSVISlice(0.0099, 0.12, -0.45)
     assert calendar_gap(a, b)[0] < 0
@@ -185,7 +185,7 @@ def test_slice_at_lee_bound_does_not_block_later_expiries():
 
 
 def test_order_wings_is_exact():
-    from mqvol.essvi import _order_wings, _wing_ok
+    from volsurf.essvi import _order_wings, _wing_ok
     a = SSVISlice(0.04, 0.3, -0.6)
     for s in (SSVISlice(0.05, 0.3 * (1 - 1e-10), -0.6), SSVISlice(0.05, 0.31, -0.2), SSVISlice(2.0, 0.2, 0.9)):
         r = _order_wings(a, s)
@@ -195,7 +195,7 @@ def test_order_wings_is_exact():
 def test_surface_3d_plot(result, tmp_path):
     import matplotlib
     matplotlib.use("Agg")
-    from mqvol.plots import plot_surface_3d
+    from volsurf.plots import plot_surface_3d
     out = tmp_path / "surface.png"
     fig = plot_surface_3d(result, path=out)
     assert out.stat().st_size > 50_000 and fig.get_facecolor()[:3] == (0.0, 0.0, 0.0)

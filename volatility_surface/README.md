@@ -1,4 +1,4 @@
-# mqvol — implied volatility surfaces from option chains
+# volsurf — implied volatility surfaces from option chains
 
 Turns a raw listed-option chain into an **arbitrage-free volatility surface**: one smile per
 expiry, linked across maturities, with no butterfly or calendar arbitrage at any strike. The
@@ -102,8 +102,8 @@ pytest                               # 99 tests
 ```
 
 ```python
-from mqvol import fit_smiles
-from mqvol.data import SyntheticProvider
+from volsurf import fit_smiles
+from volsurf.data import SyntheticProvider
 
 res = fit_smiles(SyntheticProvider().fetch("SYN"))
 print(res.summary())                  # one row per expiry: ATM vol, fit error, grade, svi_* params (every
@@ -121,7 +121,7 @@ res2 = fit_smiles(new_chain, previous=res, stability_weight=0.05)
 ## Publishing to users
 
 ```python
-from mqvol import fit_smiles, publish
+from volsurf import fit_smiles, publish
 
 res = fit_smiles(chain, previous=last_record)        # last_record: res.to_dict() of the last refresh
 chk = publish.check(res, last=last_good)             # blocking reasons + warnings
@@ -146,7 +146,7 @@ store(res.to_dict())                                 # JSON-safe, versioned (sch
 ## Web output
 
 ```python
-from mqvol.web import web_payload, render_html
+from volsurf.web import web_payload, render_html
 
 payload = web_payload(res, metrics=out["metrics"], check=chk, status=status)  # JSON for the front end
 render_html([payload_spx, payload_spy], "surfaces.html")                      # reference page
@@ -156,7 +156,7 @@ render_html([payload_spx, payload_spy], "surfaces.html")                      # 
   days x IV), each expiry's smile with a `quoted` mask (extrapolated parts drawn dashed), IV by
   forward delta (10-delta put to 10-delta call), the term structure, the headline metrics and the
   publish state. Vols are in percent, rounded to 0.01; every value is finite or `null`.
-- The contract is the JSON Schema `src/mqvol/schemas/surface_web.schema.json` (`mqvol.web.schema()`);
+- The contract is the JSON Schema `src/volsurf/schemas/surface_web.schema.json` (`volsurf.web.schema()`);
   the tests validate payloads against it. A large chain (SPX, 52 expiries) is about 300 kB, 90 kB
   gzipped; `include_quotes=True` adds the market bid / ask / mid IVs (check the data licence first).
 - `render_html` writes a self-contained page (Plotly from a pinned CDN build) with the 3D surface,
@@ -258,7 +258,7 @@ no bid; the surface stays below them.
 ## Layout
 
 ```
-src/mqvol/
+src/volsurf/
   data/            schema.py (common contract), base.py, synthetic.py, cboe.py
   preprocessing/   cleaning.py, clock.py (time to expiry), forwards.py, american.py, quotes.py
   black.py         Black-76 pricing and implied-vol solver

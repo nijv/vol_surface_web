@@ -5,11 +5,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mqvol import Config
-from mqvol.black import black_price
-from mqvol.data import CboeProvider, OptionChain, SchemaError, parse_occ_symbol
-from mqvol.preprocessing import CleaningReport, basic_filters, build_market_data
-from mqvol.preprocessing.quotes import otm_equivalent
+from volsurf import Config
+from volsurf.black import black_price
+from volsurf.data import CboeProvider, OptionChain, SchemaError, parse_occ_symbol
+from volsurf.preprocessing import CleaningReport, basic_filters, build_market_data
+from volsurf.preprocessing.quotes import otm_equivalent
 
 FIXTURE = Path(__file__).parent / "fixtures" / "cboe_sample.json"
 
@@ -125,7 +125,7 @@ def test_adjusted_contracts_dropped():
 
 
 def test_ticker_validation():
-    from mqvol.data.cboe import validate_ticker
+    from volsurf.data.cboe import validate_ticker
     assert validate_ticker("^spx") == "SPX" and validate_ticker("brk.b") == "BRK.B"
     for bad in ["../etc/passwd", "SPY?x=1", "SPY/../X", "", "A" * 13, "SP Y"]:
         with pytest.raises(ValueError):
@@ -141,7 +141,7 @@ def test_malformed_cboe_payload_is_a_clean_error():
 
 
 def test_config_validation():
-    from mqvol import ConfigError
+    from volsurf import ConfigError
     for bad in [{"fit": {"loss": "softl1"}}, {"fit": {"model": "sabr"}}, {"fit": {"min_iv_spread": 0.0}},
                 {"cleaning": {"min_quotes_per_expiry": 2}}, {"cleaning": {"use_itm_via_parity": 1}},
                 {"cleaning": {"max_years": "3"}}, {"fitting": {}}, {"fit": {"lossy": 1}}]:
@@ -151,7 +151,7 @@ def test_config_validation():
 
 
 def test_early_close_and_provider_expiry_time():
-    from mqvol.preprocessing.clock import expiry_datetime
+    from volsurf.preprocessing.clock import expiry_datetime
     cfg = Config().cleaning
     t = expiry_datetime("2026-11-27", "PM", early_close_dates=cfg.early_close_dates)
     assert (t.hour, t.minute) == (13, 0)
@@ -165,8 +165,8 @@ def test_early_close_and_provider_expiry_time():
 
 
 def test_zero_dte_expiry_is_fitted():
-    from mqvol import fit_smiles
-    from mqvol.data import SyntheticProvider
+    from volsurf import fit_smiles
+    from volsurf.data import SyntheticProvider
     prov = SyntheticProvider(valuation_time="2026-09-25 10:00", days=(0, 1, 3, 7, 14, 30, 63))
     res = fit_smiles(prov.fetch("SYN"))
     assert res.fits[0].T * 365 * 24 == pytest.approx(6.0) and res.arbitrage_free

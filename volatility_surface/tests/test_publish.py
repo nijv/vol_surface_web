@@ -4,8 +4,8 @@ from dataclasses import replace
 import numpy as np
 import pandas as pd
 
-from mqvol import Config, SmileResult, fit_smiles, publish
-from mqvol.data import OptionChain
+from volsurf import Config, SmileResult, fit_smiles, publish
+from volsurf.data import OptionChain
 
 
 def test_result_round_trips_through_json(result):
@@ -67,7 +67,7 @@ def test_lagging_spot_blocks_and_last_good_is_kept(synthetic, result):
 def test_only_a_shown_fallback_blocks(result):
     """A high-grade expiry on the fallback slice blocks; one whose eSSVI fallback was then refined
     to its own quotes (the published slice is SVI) does not."""
-    from mqvol.arbitrage import as_raw
+    from volsurf.arbitrage import as_raw
     i = next(i for i, f in enumerate(result.fits) if f.grade == "high")
     f = result.fits[i]
     bb = f.backbone if f.backbone is not None else f.params

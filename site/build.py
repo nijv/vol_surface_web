@@ -3,18 +3,17 @@
     PYTHONPATH=../volatility_surface/src python build.py payloads.json
     npx wrangler pages deploy public --project-name <your-project> --branch main
 
-The page is mqvol.web.render_html (the reference page in the package) restyled for the site: the
+The page is volsurf.web.render_html (the reference page in the package) restyled for the site: the
 Bergoom typeface (https://github.com/dchest/bergoom, SIL Open Font License 1.1, licence in
 public/fonts/OFL.txt) served from the site itself instead of Google Fonts. The site is kept out of
-the package itself; functions/_middleware.js puts it behind a login (Pages secrets SITE_USER
-and SITE_PASSWORD) and public/_headers sets the security headers.
+the package itself, and public/_headers sets the security headers.
 """
 import json
 import re
 import sys
 from pathlib import Path
 
-from mqvol.web import render_html
+from volsurf.web import render_html
 
 ROOT = Path(__file__).parent
 

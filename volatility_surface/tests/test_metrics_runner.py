@@ -5,11 +5,11 @@ import pandas as pd
 import pytest
 from scipy.special import ndtr
 
-from mqvol.black import black_price
-from mqvol.data import SyntheticProvider
-from mqvol.history import MetricsHistory
-from mqvol.metrics import expiry_metrics, strike_at_delta, surface_metrics
-from mqvol.runner import run_universe
+from volsurf.black import black_price
+from volsurf.data import SyntheticProvider
+from volsurf.history import MetricsHistory
+from volsurf.metrics import expiry_metrics, strike_at_delta, surface_metrics
+from volsurf.runner import run_universe
 
 
 def test_delta_strikes_hit_their_delta(result):
@@ -34,7 +34,7 @@ def test_expiry_metrics_are_consistent(result):
 def test_constant_maturity_is_exact_at_a_fitted_expiry(result):
     sm = surface_metrics(result)
     f30 = min(result.fits, key=lambda f: abs(f.T * 365 - 30))
-    from mqvol.metrics import _interp_cm
+    from volsurf.metrics import _interp_cm
     assert _interp_cm(sm["expiries"], f30.T * 365, "atm_vol") == pytest.approx(f30.atm_vol, rel=1e-12)
     cm = sm["constant_maturity"]
     assert all(np.isfinite(v) for v in cm.values())

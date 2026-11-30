@@ -5,9 +5,9 @@ import jsonschema
 import numpy as np
 import pytest
 
-from mqvol import publish
-from mqvol.metrics import surface_metrics
-from mqvol.web import DELTA_COLUMNS, render_html, schema, surface_mesh, web_payload
+from volsurf import publish
+from volsurf.metrics import surface_metrics
+from volsurf.web import DELTA_COLUMNS, render_html, schema, surface_mesh, web_payload
 
 
 @pytest.fixture(scope="module")

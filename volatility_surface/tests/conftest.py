@@ -1,7 +1,7 @@
 import pytest
 
-from mqvol import fit_smiles
-from mqvol.data import SyntheticProvider
+from volsurf import fit_smiles
+from volsurf.data import SyntheticProvider
 
 
 @pytest.fixture(scope="session")

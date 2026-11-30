@@ -1,6 +1,6 @@
 import numpy as np
 
-from mqvol import Config, SVIRaw, fit_smiles, fit_svi
+from volsurf import Config, SVIRaw, fit_smiles, fit_svi
 
 
 def test_fit_recovers_known_svi():

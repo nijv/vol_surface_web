@@ -1,6 +1,6 @@
 """Independent static-arbitrage verifier for implied total-variance smiles.
 
-Deliberately shares no code with the fitters in ``mqvol``: parameters are read from the slice
+Deliberately shares no code with the fitters in ``volsurf``: parameters are read from the slice
 objects and every formula is re-derived here, so a bug in a fitter's own checks cannot hide.
 Used by ``tests/test_arbitrage_verifier.py`` and ``run_benchmark.py``.
 

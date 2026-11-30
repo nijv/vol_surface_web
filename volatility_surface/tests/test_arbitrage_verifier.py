@@ -8,7 +8,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parents[1] / "benchmarks"))
 from arbitrage_verifier import Raw, check_pair, check_slice, to_raw, verify_surface  # noqa: E402
 
-from mqvol import Config, fit_smiles  # noqa: E402
+from volsurf import Config, fit_smiles  # noqa: E402
 
 
 class SSVI:

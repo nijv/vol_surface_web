@@ -1,7 +1,7 @@
 # Benchmarks
 
 - `arbitrage_verifier.py`: an independent static-arbitrage checker that shares no code with
-  `mqvol`. Per slice it checks the Gatheral–Jacquier density factor `g(k) >= 0` (dense grid,
+  `volsurf`. Per slice it checks the Gatheral–Jacquier density factor `g(k) >= 0` (dense grid,
   local refinement, analytic wing limits), Lee's moment bound (wing slopes strictly below 2) and
   `w > 0`. Per pair of expiries it checks the calendar condition `w_j(k) >= w_i(k)` at every k,
   wing asymptotes included. In price space it checks that normalised Black call prices are

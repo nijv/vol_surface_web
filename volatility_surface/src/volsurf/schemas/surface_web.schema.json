@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/nijv/vol_surface_web/blob/main/volatility_surface/src/mqvol/schemas/surface_web.schema.json",
-  "title": "mqvol volatility surface (web payload)",
-  "description": "Output of mqvol.web.web_payload. Vols are Black-76 implied vols in percent (act/365); strikes in the underlying's price units; null where a value is not defined (e.g. a delta outside the fitted smile). 'quoted' masks are false where the curve is extrapolated beyond the quoted strikes and should be drawn faded or dashed.",
+  "$id": "https://github.com/nijv/vol_surface_web/blob/main/volatility_surface/src/volsurf/schemas/surface_web.schema.json",
+  "title": "volsurf volatility surface (web payload)",
+  "description": "Output of volsurf.web.web_payload. Vols are Black-76 implied vols in percent (act/365); strikes in the underlying's price units; null where a value is not defined (e.g. a delta outside the fitted smile). 'quoted' masks are false where the curve is extrapolated beyond the quoted strikes and should be drawn faded or dashed.",
   "type": "object",
   "required": ["schema_version", "underlying", "source", "valuation_time", "spot", "model", "method",
                "arbitrage_free", "publish", "conventions", "metrics", "expiries", "term_structure",

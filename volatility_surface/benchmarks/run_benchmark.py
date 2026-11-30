@@ -33,14 +33,14 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 from arbitrage_verifier import verify_surface  # noqa: E402
 
-from mqvol import Config  # noqa: E402
-from mqvol.data import CboeProvider  # noqa: E402
-from mqvol.data.cboe import validate_ticker  # noqa: E402
-from mqvol.essvi import SliceData, fit_essvi  # noqa: E402
-from mqvol.preprocessing import build_market_data  # noqa: E402
-from mqvol.config import REFINE_GRADES  # noqa: E402
-from mqvol.refine import fit_surface  # noqa: E402
-from mqvol.svi import fit_svi  # noqa: E402
+from volsurf import Config  # noqa: E402
+from volsurf.data import CboeProvider  # noqa: E402
+from volsurf.data.cboe import validate_ticker  # noqa: E402
+from volsurf.essvi import SliceData, fit_essvi  # noqa: E402
+from volsurf.preprocessing import build_market_data  # noqa: E402
+from volsurf.config import REFINE_GRADES  # noqa: E402
+from volsurf.refine import fit_surface  # noqa: E402
+from volsurf.svi import fit_svi  # noqa: E402
 
 SVI_MIN_QUOTES = 5
 

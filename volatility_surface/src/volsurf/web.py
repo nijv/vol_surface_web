@@ -1,7 +1,7 @@
 """Web payload: what a front end draws, as plain JSON, and a reference HTML page.
 
 ``web_payload(res)`` turns a fitted surface into display-ready data, so the front end needs no
-model code (schema: ``mqvol/schemas/surface_web.schema.json``):
+model code (schema: ``volsurf/schemas/surface_web.schema.json``):
 
 * ``surface``: the 3D mesh over the typical quoted moneyness range, one row per maturity (fitted
   expiries plus interpolated rows), each with its strikes, implied vols (%) and a ``quoted`` mask;
@@ -197,7 +197,7 @@ def web_payload(res: SmileResult, metrics: dict | None = None, check=None, statu
 
 def schema() -> dict:
     """The JSON Schema of ``web_payload`` (for front-end validation and contract tests)."""
-    return json.loads(resources.files("mqvol").joinpath("schemas/surface_web.schema.json").read_text())
+    return json.loads(resources.files("volsurf").joinpath("schemas/surface_web.schema.json").read_text())
 
 
 def _embed(payloads: list[dict]) -> str:
@@ -216,9 +216,9 @@ def render_html(payloads: dict | list[dict], path=None, standalone: bool = True)
     payloads = [payloads] if isinstance(payloads, dict) else list(payloads)
     if not payloads:
         raise ValueError("no surfaces to render")
-    tpl = resources.files("mqvol").joinpath("templates/surface_page.html").read_text()
+    tpl = resources.files("volsurf").joinpath("templates/surface_page.html").read_text()
     head, body = tpl.split("<!--BODY-->", 1)
-    body = body.replace("/*__MQVOL_DATA__*/null", _embed(payloads)).replace("__PLOTLY_URL__", PLOTLY_URL)
+    body = body.replace("/*__VOLSURF_DATA__*/null", _embed(payloads)).replace("__PLOTLY_URL__", PLOTLY_URL)
     if standalone:
         html = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
                 '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'

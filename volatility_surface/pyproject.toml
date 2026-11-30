@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mqvol"
+name = "volsurf"
 version = "0.3.0"
 description = "Arbitrage-free implied volatility surfaces (eSSVI) from listed option chains"
 readme = "README.md"
@@ -24,7 +24,7 @@ dev = ["pytest>=7", "jsonschema>=4.17"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-mqvol = ["schemas/*.json", "templates/*.html"]
+volsurf = ["schemas/*.json", "templates/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

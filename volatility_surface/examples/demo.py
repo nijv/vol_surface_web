@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from mqvol import Config, fit_smiles
-from mqvol.data import get_provider
-from mqvol.plots import plot_smiles, plot_surface_3d
-from mqvol.web import render_html, web_payload
+from volsurf import Config, fit_smiles
+from volsurf.data import get_provider
+from volsurf.plots import plot_smiles, plot_surface_3d
+from volsurf.web import render_html, web_payload
 
 pd.set_option("display.width", 200)
 

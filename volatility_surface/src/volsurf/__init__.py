@@ -1,4 +1,4 @@
-"""mqvol - implied volatility surfaces from listed option chains."""
+"""volsurf - implied volatility surfaces from listed option chains."""
 __version__ = "0.3.0"
 
 from . import publish  # noqa: E402
